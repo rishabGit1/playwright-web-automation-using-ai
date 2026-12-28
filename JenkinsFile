@@ -94,5 +94,15 @@ pipeline {
       echo 'Playwright test suite failed. Check the Playwright HTML Report artifact for details.'
     }
   }
+
+  post {
+    always {
+        archiveArtifacts artifacts: 'playwright-report/**', allowEmptyArchive: true
+        mail to: 'your-email@example.com',
+             subject: "Playwright Build #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+             body: "Check results here: ${env.BUILD_URL}"
+    }
+}
+
 }
 // test changes
