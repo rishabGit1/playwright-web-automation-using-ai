@@ -1,7 +1,7 @@
 // Declarative Jenkins pipeline for Windows build agents
 // Required Jenkins credentials (Secret text):
 //   BASE_URL, EMAIL, PASSWORD, NEWPASSWORD, EXPECTED_URL, EXPECTED_URL_AfterForgotPassword
-// Required Jenkins plugin for report publishing: HTML Publisher
+// Required Jenkins plugins: HTML Publisher, Allure, Email Extension
 
 pipeline {
   agent any
@@ -75,32 +75,9 @@ pipeline {
     }
   }
 
-  //   post {
-  //   always {
-  //     archiveArtifacts artifacts: 'playwright-report/**,test-results/**', allowEmptyArchive: true
-  //     publishHTML([
-  //       allowMissing: true,
-  //       alwaysLinkToLastBuild: true,
-  //       keepAll: true,
-  //       reportDir: 'playwright-report',
-  //       reportFiles: 'index.html',
-  //       reportName: 'Playwright HTML Report'
-  //     ])
-  //     mail to: 'dbrishabh2@gmail.com',
-  //          subject: "Playwright Build #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
-  //          body: "Check results here: ${env.BUILD_URL}"
-  //   }
-  //   success {
-  //     echo 'Playwright test suite passed.'
-  //   }
-  //   failure {
-  //     echo 'Playwright test suite failed. Check the Playwright HTML Report artifact for details.'
-  //   }
-  // }
-
   post {
     always {
-      archiveArtifacts artifacts: 'playwright-report/**,test-results/**,allure-results/**', allowEmptyArchive: true
+      archiveArtifacts artifacts: 'playwright-report/**,test-results/**,allure-results/**,custom-report/**', allowEmptyArchive: true
       junit testResults: 'test-results/junit.xml', allowEmptyResults: true
       allure includeProperties: false, results: [[path: 'allure-results']]
       publishHTML([
@@ -111,20 +88,29 @@ pipeline {
         reportFiles: 'index.html',
         reportName: 'Playwright HTML Report'
       ])
+      publishHTML([
+        allowMissing: true,
+        alwaysLinkToLastBuild: true,
+        keepAll: true,
+        reportDir: 'custom-report',
+        reportFiles: '*.html',
+        reportName: 'Custom Test Report'
+      ])
       emailext(
         subject: "Jenkins Build: ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
         body: """
-            <h2>Playwright Test Execution Report</h2>
-            <p><b>Job:</b> ${env.JOB_NAME}</p>
-            <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
-            <p><b>Status:</b> ${currentBuild.currentResult}</p>
-            <p><b>Test Filter:</b> ${params.TEST_FILTER}</p>
-            <p><b>Browser:</b> ${params.BROWSER}</p>
-            <p>
-              <a href="${env.BUILD_URL}">Open Jenkins Build</a> |
-              <a href="${env.BUILD_URL}Playwright_20HTML_20Report">Open Playwright HTML Report</a> |
-              <a href="${env.BUILD_URL}allure">Open Allure Report</a>
-            </p>
+          <h2>Playwright Test Execution Report</h2>
+          <p><b>Job:</b> ${env.JOB_NAME}</p>
+          <p><b>Build:</b> #${env.BUILD_NUMBER}</p>
+          <p><b>Status:</b> ${currentBuild.currentResult}</p>
+          <p><b>Test Filter:</b> ${params.TEST_FILTER}</p>
+          <p><b>Browser:</b> ${params.BROWSER}</p>
+          <p>
+            <a href="${env.BUILD_URL}">Open Jenkins Build</a> |
+            <a href="${env.BUILD_URL}Playwright_20HTML_20Report">Open Playwright HTML Report</a> |
+            <a href="${env.BUILD_URL}Custom_20Test_20Report">Open Custom Report</a> |
+            <a href="${env.BUILD_URL}allure">Open Allure Report</a>
+          </p>
         """,
         to: "dbrishabh2@gmail.com",
         from: "dbrishabh2@gmail.com",
@@ -133,12 +119,13 @@ pipeline {
       )
     }
     success {
+      echo 'Playwright test suite passed.'
       script {
         powershell 'if (Test-Path allure-results) { Remove-Item -Recurse -Force allure-results }'
       }
     }
+    failure {
+      echo 'Playwright test suite failed. Check the Playwright HTML Report and Allure Report for details.'
+    }
   }
-
-
 }
-// test changes
