@@ -25,4 +25,9 @@ All changes made to this project are tracked here by date.
   - Scoped browser installation to `npx playwright install --with-deps chromium` to match `playwright.config.js` and speed up CI.
   - Added artifact uploads for `custom-report/`, `test-results/` (including `junit.xml`), and `allure-results/` alongside `playwright-report/`.
 - Updated `.env.example` to list all required and optional environment variables used by the tests and `custom-reporter.js`.
+- Extended `.github/workflows/playwright.yml` to add live GitHub Pages report hosting and Gmail email notifications (keeping all existing steps intact):
+  - Updated workflow permissions to `contents: write` for publishing to the `gh-pages` branch via `peaceiris/actions-gh-pages@v4`.
+  - Generated Allure HTML report from `allure-results/` using `npx --yes allure-commandline generate`.
+  - Combined Allure (`/allure/`), Playwright (`/playwright/`), and Custom (`/custom/`) HTML reports with a landing `index.html` and `.nojekyll` into `public/` and deployed to `gh-pages` (skipped on `pull_request` events).
+  - Added an `if: always()` HTML email notification via `dawidd6/action-send-mail@v3` (`smtp.gmail.com:465`) using `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_TO` secrets, with safely escaped commit/branch info and links to all three live reports plus the Actions run log.
 
