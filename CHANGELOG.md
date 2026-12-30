@@ -17,3 +17,12 @@ All changes made to this project are tracked here by date.
   - Guarded optional `attachment.name` before calling `.match()`.
   - Updated the console banner title from `OPENCART` to `PLAYWRIGHT AUTOMATION FRAMEWORK` and removed unused dead methods/CSS.
 
+## 2026-12-30
+- Updated `.github/workflows/playwright.yml` for GitHub Actions CI/CD:
+  - Added `workflow_dispatch` manual trigger, `contents: read` permission, `concurrency` cancellation, and npm caching (`cache: 'npm'`).
+  - Injected all required environment variables from GitHub Secrets (`BASE_URL`, `EMAIL`, `PASSWORD`, `NEWPASSWORD`, `EXPECTED_URL`, `EXPECTED_URL_AfterForgotPassword`) plus optional `TEST_ENV`/`TEST_AUTHOR`.
+  - Added a pre-flight check step to report any missing repository secrets clearly before running tests.
+  - Scoped browser installation to `npx playwright install --with-deps chromium` to match `playwright.config.js` and speed up CI.
+  - Added artifact uploads for `custom-report/`, `test-results/` (including `junit.xml`), and `allure-results/` alongside `playwright-report/`.
+- Updated `.env.example` to list all required and optional environment variables used by the tests and `custom-reporter.js`.
+
